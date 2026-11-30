@@ -1,19 +1,15 @@
 """Tests for tracker core pipeline."""
 
-import pytest
 import asyncio
-from unittest.mock import Mock, AsyncMock, patch
-from datetime import datetime
+from unittest.mock import AsyncMock, Mock, patch
 
-from tracker_core.pipeline.fetcher import HTTPFetcher, FetchResult
+import pytest
+
+from tracker_core.pipeline.fetcher import HTTPFetcher
 from tracker_core.pipeline.stages import (
-    FetchStage,
-    ParseStage,
     DedupeStage,
+    FetchStage,
     FilterStage,
-    StoreStage,
-    ReporterStage,
-    NotifierStage,
 )
 from tracker_core.schema import NewsItem, SourceType
 
@@ -138,6 +134,23 @@ class TestReporterStage:
         assert "Provider 1" in report
         assert "Provider 2" in report
 
+
+    def test_reporter_verified_count(self):
+        """Verified providers are counted correctly using enum comparison."""
+        from tracker_core.reporter import ProviderReport
+        from tracker_core.schema import Provider, VerificationStatus
+
+        providers = [
+            Provider(name="Verified Provider", base_url="https://verified.com", status=VerificationStatus.VERIFIED),
+            Provider(name="Unverified Provider", base_url="https://unverified.com", status=VerificationStatus.UNVERIFIED),
+            Provider(name="Pending Provider", base_url="https://pending.com", status=VerificationStatus.PENDING_REVIEW, needs_review=True),
+        ]
+
+        reporter = ProviderReport()
+        report = reporter.generate(providers, {})
+
+        assert "**Verified:** 1" in report
+        assert "**Needs review:** 1" in report
 
 class TestNotifierStage:
     """Tests for notifier stage."""

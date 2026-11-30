@@ -1,8 +1,7 @@
 """Tests for tracker core scheduler."""
 
+
 import pytest
-import asyncio
-from unittest.mock import Mock, AsyncMock, patch
 
 from tracker_core.scheduler import TrackerScheduler
 

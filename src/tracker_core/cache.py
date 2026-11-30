@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -79,7 +80,7 @@ class FileCache:
         """Save data along with content hash."""
         hash_value = self._hash_content(content)
         data["content_hash"] = hash_value
-        data["cached_at"] = str(Path(__file__).parent.parent.parent)  # Placeholder for timestamp
+        data["cached_at"] = datetime.now(UTC).isoformat()
         self.set(key, data)
     
     def get_hash(self, key: str) -> str | None:

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
+
+from tracker_core.schema import VerificationStatus
 
 
 class BaseReporter:
@@ -24,7 +26,7 @@ class ProviderReport(BaseReporter):
         """Generate markdown table report."""
         lines = [
             "# Free LLM API Tracker Report",
-            f"**Generated:** {datetime.utcnow().isoformat()}Z",
+            f"**Generated:** {datetime.now(UTC).isoformat()}",
             "",
             "## Providers",
             "",
@@ -46,7 +48,7 @@ class ProviderReport(BaseReporter):
         
         # Add summary
         total = len(providers)
-        verified = sum(1 for p in providers if getattr(p, "status", None) == "verified")
+        verified = sum(1 for p in providers if getattr(p, "status", None) == VerificationStatus.VERIFIED)
         needs_review = sum(1 for p in providers if getattr(p, "needs_review", False))
         
         lines.extend([
@@ -77,7 +79,7 @@ class NewsReport(BaseReporter):
     
     def generate(self, items: list[Any], context: dict[str, Any]) -> str:
         """Generate markdown digest report."""
-        date = context.get("date", datetime.utcnow().strftime("%Y-%m-%d"))
+        date = context.get("date", datetime.now(UTC).strftime("%Y-%m-%d"))
         
         lines = [
             f"# AI/Tech News Digest — {date}",

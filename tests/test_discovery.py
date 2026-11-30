@@ -1,13 +1,12 @@
 """Tests for discovery engine."""
 
-import asyncio
 import json
-import pytest
-from unittest.mock import Mock, AsyncMock, patch
-from datetime import datetime
+from unittest.mock import AsyncMock, Mock, patch
 
-from tracker_core.schema import Provider, VerificationStatus
+import pytest
+
 from tracker_core.discovery import DiscoveryEngine
+from tracker_core.schema import Provider
 
 
 class TestDiscoveryEngine:
@@ -105,7 +104,6 @@ class TestRunDiscovery:
     @pytest.mark.asyncio
     async def test_run_discovery(self):
         """Test full discovery run."""
-        from tracker_core.discovery import run_discovery
 
         providers = [
             Provider(name="Google AI Studio", base_url="https://ai.google.dev/")

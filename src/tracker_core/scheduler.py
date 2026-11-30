@@ -2,17 +2,15 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
-from datetime import datetime
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 
-from .config import load_schedule, ScheduleConfig, get_trigger
-
+from .config import load_schedule
 
 logger = logging.getLogger(__name__)
 
@@ -131,9 +129,9 @@ class TrackerScheduler:
         try:
             await func(*args, **kwargs)
             self.record_success(job_id)
-        except Exception as e:
+        except Exception:
             self.record_failure(job_id)
-            logger.error(f"Job {job_id} failed: {e}", exc_info=True)
+            logger.exception(f"Job {job_id} failed")
             raise
 
 

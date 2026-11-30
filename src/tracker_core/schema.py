@@ -6,11 +6,11 @@ Breaking changes create a new version class, not a rename.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
-from pydantic import BaseModel, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 
 class SourceType(str, Enum):
@@ -56,12 +56,12 @@ class Provider(BaseModel):
     
     name: str
     base_url: HttpUrl
-    docs_url: Optional[HttpUrl] = None
-    pricing_url: Optional[HttpUrl] = None
+    docs_url: HttpUrl | None = None
+    pricing_url: HttpUrl | None = None
     
     # Free tier details
     free_tier_available: bool = True
-    free_tier_details: Optional[dict[str, Any]] = Field(
+    free_tier_details: dict[str, Any] | None = Field(
         default=None,
         description="Rate limits, token limits, model list, etc."
     )
@@ -69,41 +69,40 @@ class Provider(BaseModel):
     # Verification state
     status: VerificationStatus = VerificationStatus.UNVERIFIED
     needs_review: bool = False
-    last_verified: Optional[datetime] = None
-    last_checked: Optional[datetime] = None
+    last_verified: datetime | None = None
+    last_checked: datetime | None = None
     
     # Metadata
-    region: Optional[str] = None  # "western" or "chinese" or None
+    region: str | None = None  # "western" or "chinese" or None
     tags: list[str] = Field(default_factory=list)
     
     # Content hash for change detection
-    content_hash: Optional[str] = None
+    content_hash: str | None = None
     
     # Timestamps
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
-    
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "name": "Google AI Studio",
-                "base_url": "https://ai.google.dev/",
-                "docs_url": "https://ai.google.dev/docs",
-                "free_tier_available": True,
-                "free_tier_details": {
-                    "rate_limit": "60 requests per minute",
-                    "models": ["gemini-pro", "gemini-pro-vision"]
-                },
-                "status": "verified",
-                "region": "western"
-            }
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    model_config = ConfigDict(json_schema_extra={
+        "example": {
+            "name": "Google AI Studio",
+            "base_url": "https://ai.google.dev/",
+            "docs_url": "https://ai.google.dev/docs",
+            "free_tier_available": True,
+            "free_tier_details": {
+                "rate_limit": "60 requests per minute",
+                "models": ["gemini-pro", "gemini-pro-vision"]
+            },
+            "status": "verified",
+            "region": "western"
         }
+    })
 
 
 class ProviderList(BaseModel):
     """Container for all providers."""
     providers: list[Provider] = Field(default_factory=list)
-    last_updated: Optional[datetime] = None
+    last_updated: datetime | None = None
     version: str = "1.0"
 
 
@@ -117,14 +116,14 @@ class NewsItem(BaseModel):
     source: SourceType
     title: str
     url: HttpUrl
-    published_date: Optional[datetime] = None
-    fetched_date: datetime = Field(default_factory=datetime.utcnow)
+    published_date: datetime | None = None
+    fetched_date: datetime = Field(default_factory=lambda: datetime.now(UTC))
     
     # Category classification
-    category: Optional[Category] = None
+    category: Category | None = None
     
     # Raw content for reference
-    raw_data: Optional[dict[str, Any]] = Field(
+    raw_data: dict[str, Any] | None = Field(
         default=None,
         description="Original fetch response for debugging"
     )
@@ -134,27 +133,26 @@ class NewsItem(BaseModel):
     is_relevant: bool = False
     
     # Deduplication
-    dedup_key: Optional[str] = None
+    dedup_key: str | None = None
     
     # Summarization (filled later)
-    summary: Optional[str] = None
+    summary: str | None = None
     
     # Sources that reported this story (for cross-verification)
     source_count: int = 1
     
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "source": "github",
-                "title": "OpenAI releases GPT-4o",
-                "url": "https://github.com/openai/openai-python/releases/tag/v1.0.0",
-                "published_date": "2024-05-13T00:00:00Z",
-                "category": "model_release",
-                "relevance_score": 0.95,
-                "is_relevant": True,
-                "summary": "OpenAI released GPT-4o, their new multimodal model."
-            }
+    model_config = ConfigDict(json_schema_extra={
+        "example": {
+            "source": "github",
+            "title": "OpenAI releases GPT-4o",
+            "url": "https://github.com/openai/openai-python/releases/tag/v1.0.0",
+            "published_date": "2024-05-13T00:00:00Z",
+            "category": "model_release",
+            "relevance_score": 0.95,
+            "is_relevant": True,
+            "summary": "OpenAI released GPT-4o, their new multimodal model."
         }
+    })
 
 
 class NewsBatch(BaseModel):
@@ -164,15 +162,14 @@ class NewsBatch(BaseModel):
     total_count: int = 0
     relevant_count: int = 0
     
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "date": "2024-05-13T00:00:00Z",
-                "items": [],
-                "total_count": 0,
-                "relevant_count": 0
-            }
+    model_config = ConfigDict(json_schema_extra={
+        "example": {
+            "date": "2024-05-13T00:00:00Z",
+            "items": [],
+            "total_count": 0,
+            "relevant_count": 0
         }
+    })
 
 
 # ---------------------------------------------------------------------------

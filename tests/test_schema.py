@@ -1,18 +1,17 @@
 """Tests for tracker core schema."""
 
-import pytest
-from datetime import datetime
+from datetime import UTC, datetime
 
 from tracker_core.schema import (
+    Category,
+    NewsBatch,
+    NewsItem,
     Provider,
     ProviderList,
-    NewsItem,
-    NewsBatch,
     SourceType,
-    Category,
     VerificationStatus,
-    validate_provider,
     validate_news_item,
+    validate_provider,
 )
 
 
@@ -37,7 +36,7 @@ class TestProviderSchema:
             docs_url="https://docs.example.com",
             free_tier_details={"rate_limit": "100 RPM"},
             status=VerificationStatus.VERIFIED,
-            last_verified=datetime.utcnow(),
+            last_verified=datetime.now(UTC),
             region="western",
             tags=["test", "example"]
         )
@@ -84,7 +83,7 @@ class TestNewsItemSchema:
             source=SourceType.HACKERNEWS,
             title="HN Story",
             url="https://news.ycombinator.com/item?id=123",
-            published_date=datetime.utcnow(),
+            published_date=datetime.now(UTC),
             category=Category.TOOL_LAUNCH,
             relevance_score=0.85,
             is_relevant=True,
@@ -109,7 +108,7 @@ class TestNewsBatchSchema:
     
     def test_create_empty_batch(self):
         """Empty batch can be created."""
-        batch = NewsBatch(date=datetime.utcnow())
+        batch = NewsBatch(date=datetime.now(UTC))
         assert batch.total_count == 0
         assert batch.relevant_count == 0
     
@@ -119,7 +118,7 @@ class TestNewsBatchSchema:
             NewsItem(source=SourceType.GITHUB, title="Item 1", url="https://github.com/1"),
             NewsItem(source=SourceType.REDDIT, title="Item 2", url="https://reddit.com/1"),
         ]
-        batch = NewsBatch(date=datetime.utcnow(), items=items)
+        batch = NewsBatch(date=datetime.now(UTC), items=items)
         # Items are stored, verify they're accessible
         assert len(batch.items) == 2
         assert batch.items[0].title == "Item 1"
