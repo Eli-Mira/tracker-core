@@ -33,8 +33,8 @@ class FileNotifier(BaseNotifier):
     
     async def send(self, message: str) -> bool:
         """Write report to timestamped file."""
-        from datetime import datetime
-        timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+        from datetime import UTC, datetime
+        timestamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
         filename = self.output_dir / f"report_{timestamp}.md"
         
         try:
@@ -104,9 +104,9 @@ class EmailNotifier(BaseNotifier):
     async def send(self, message: str) -> bool:
         """Send email with report."""
         try:
-            import aiosmtplib
-            from aiosmtp.controller import Controller
             from email.message import EmailMessage
+
+            import aiosmtplib
             
             msg = EmailMessage()
             msg["Subject"] = "Tracker Report"

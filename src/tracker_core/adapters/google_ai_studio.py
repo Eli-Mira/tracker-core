@@ -8,13 +8,14 @@ from __future__ import annotations
 import hashlib
 import logging
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
 
-from .base import ProviderAdapter, RawData
 from tracker_core.schema import Provider, VerificationStatus
 
+from .base import ProviderAdapter, RawData
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +62,7 @@ class GoogleAIStudioAdapter(ProviderAdapter):
     def parse(self, raw: RawData) -> list[Provider]:
         """Parse raw data into Provider models."""
         if not isinstance(raw, GoogleRawData):
-            raise ValueError(f"Expected GoogleRawData, got {type(raw)}")
+            raise TypeError(f"Expected GoogleRawData, got {type(raw)}")
         
         if raw.status_code != 200:
             logger.warning(f"Google AI Studio returned status {raw.status_code}")
@@ -90,7 +91,7 @@ class GoogleAIStudioAdapter(ProviderAdapter):
             region="western",
             tags=["google", "gemini", "multimodal"],
             content_hash=content_hash,
-            last_checked=raw.url  # Store URL for reference
+            last_checked=datetime.now(UTC)  # Store URL for reference
         )
     
     def _extract_free_tier(self, content: str) -> dict[str, Any]:
@@ -155,4 +156,4 @@ class GoogleAIStudioAdapter(ProviderAdapter):
         try:
             self.close()
         except Exception:
-            pass
+            logger.debug("Failed to close HTTP session on teardown", exc_info=True)

@@ -1,12 +1,11 @@
 """Tests for tracker core adapters."""
 
-import pytest
-from unittest.mock import Mock, AsyncMock, patch
-from datetime import datetime
+from unittest.mock import Mock
 
-from tracker_core.adapters.base import BaseAdapter, ProviderAdapter, NewsAdapter
+import pytest
+
+from tracker_core.adapters.base import BaseAdapter, ProviderAdapter
 from tracker_core.adapters.seed import SEED_PROVIDERS, create_seed_providers
-from tracker_core.schema import Provider
 
 
 class TestBaseAdapter:

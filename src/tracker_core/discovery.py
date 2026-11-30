@@ -9,15 +9,11 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import httpx
-
-from tracker_core.schema import Provider, VerificationStatus
 from tracker_core.pipeline.fetcher import HTTPFetcher
-
+from tracker_core.schema import Provider
 
 logger = logging.getLogger(__name__)
 
@@ -104,7 +100,7 @@ class DiscoveryEngine:
                     model_name = model.get("modelId", "")
 
                     # Check if it's an AI/LLM model with API endpoint
-                    text = f"{model_id} {model_name} {str(model.get('tags', []))}".lower()
+                    text = f"{model_id} {model_name} {model.get('tags', [])!s}".lower()
                     if any(kw in text for kw in ai_keywords):
                         # Extract potential provider from org
                         parts = model_id.split("/")
@@ -162,7 +158,7 @@ class DiscoveryEngine:
                 # Parse HTML to extract provider names
                 import re
                 # Look for provider names in the page
-                providers = re.findall(r'provider["\s:]+([A-Za-z0-9_-]+)', result.content, re.I)
+                providers = re.findall(r'provider["\s:]+([A-Za-z0-9_-]+)', result.content, re.IGNORECASE)
                 for provider in providers[:20]:
                     if len(provider) > 2:
                         self._discovered.append({

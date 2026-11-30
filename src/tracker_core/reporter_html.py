@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
@@ -34,12 +35,12 @@ class HTMLReporter:
         persona_image_url: str | None = None
     ) -> str:
         """Render HTML report from data."""
-        from datetime import datetime, timezone
+        from datetime import datetime
         
         if report_date is None:
-            report_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            report_date = datetime.now(UTC).strftime("%Y-%m-%d")
         if generated_at is None:
-            generated_at = datetime.now(timezone.utc).strftime("%H:%M UTC")
+            generated_at = datetime.now(UTC).strftime("%H:%M UTC")
         if news_items is None:
             news_items = []
         
